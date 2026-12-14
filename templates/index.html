@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Traffic Radar</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 24px;
+    }
+    .boxes {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .box {
+      background: #1e293b;
+      padding: 16px 20px;
+      border-radius: 8px;
+    }
+    .num {
+      font-size: 24px;
+      font-weight: bold;
+      color: #38bdf8;
+      margin-top: 6px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #1e293b;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #334155;
+      text-align: left;
+    }
+    th {
+      background: #0f172a;
+      color: #94a3b8;
+    }
+  </style>
+</head>
+<body>
+  <h2>Traffic Radar</h2>
+
+  <div class="boxes">
+    <div class="box">
+      <div>Tracked IPs</div>
+      <div class="num" id="ipCount">0</div>
+    </div>
+    <div class="box">
+      <div>Total Hits</div>
+      <div class="num" id="totalHits">0</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th>IP</th>
+        <th>Country</th>
+        <th>Organization</th>
+        <th>Hits</th>
+        <th>Last Seen</th>
+      </tr>
+    </thead>
+    <tbody id="tableBody"></tbody>
+  </table>
+
+  <script>
+    async function loadData() {
+      const response = await fetch("/api/data");
+      const data = await response.json();
+
+      document.getElementById("ipCount").textContent = data.ip_count;
+      document.getElementById("totalHits").textContent = data.total_hits;
+
+      let html = "";
+      for (const item of data.rows) {
+        html += `
+          <tr>
+            <td>${item.ip}</td>
+            <td>${item.country}</td>
+            <td>${item.org}</td>
+            <td>${item.hits}</td>
+            <td>${item.last_seen}</td>
+          </tr>
+        `;
+      }
+      document.getElementById("tableBody").innerHTML = html;
+    }
+
+    loadData();
+    setInterval(loadData, 2000);
+  </script>
+</body>
+</html>
